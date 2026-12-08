@@ -67,6 +67,7 @@ Untuk mengulang dari awal (data kembali ke kondisi dummy), jalankan lagi `02_cre
 - Info makan hewan dicatat di kolom `perawatan_harian.catatan`.
 - Struktur 13 tabel tidak diubah tanpa diskusi bersama.
 - Semua tabel memakai `InnoDB`.
+- Penulisan SQL: tidak memakai alias tabel. Selalu tulis nama tabel lengkap (misalnya `booking.id_hewan`, bukan `b.id_hewan`). Alias kolom dengan `AS` hanya dipakai untuk memberi nama hasil hitungan (misalnya `AS total_biaya`). Aturan ini berlaku untuk semua anggota.
 
 ## Catatan integrasi untuk Anggota 2 dan 3
 

@@ -30,12 +30,12 @@ BEGIN
     DECLARE v_layanan DECIMAL(12,2);
 
     -- Ambil tarif kandang dan lama menginap dari booking
-    SELECT t.tarif_per_hari, DATEDIFF(b.tgl_keluar, b.tgl_masuk)
+    SELECT tipe_kandang.tarif_per_hari, DATEDIFF(booking.tgl_keluar, booking.tgl_masuk)
     INTO v_tarif, v_hari
-    FROM booking b
-    JOIN kandang k ON b.id_kandang = k.id_kandang
-    JOIN tipe_kandang t ON k.id_tipe = t.id_tipe
-    WHERE b.id_booking = p_id_booking;
+    FROM booking
+    JOIN kandang ON booking.id_kandang = kandang.id_kandang
+    JOIN tipe_kandang ON kandang.id_tipe = tipe_kandang.id_tipe
+    WHERE booking.id_booking = p_id_booking;
 
     -- Booking tidak ditemukan
     IF v_tarif IS NULL THEN
@@ -48,11 +48,11 @@ BEGIN
     END IF;
 
     -- Total layanan tambahan (0 kalau tidak ada layanan)
-    SELECT COALESCE(SUM(l.harga * d.jumlah), 0)
+    SELECT COALESCE(SUM(layanan.harga * detail_layanan.jumlah), 0)
     INTO v_layanan
-    FROM detail_layanan d
-    JOIN layanan l ON d.id_layanan = l.id_layanan
-    WHERE d.id_booking = p_id_booking;
+    FROM detail_layanan
+    JOIN layanan ON detail_layanan.id_layanan = layanan.id_layanan
+    WHERE detail_layanan.id_booking = p_id_booking;
 
     RETURN v_tarif * v_hari + v_layanan;
 END //

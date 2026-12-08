@@ -15,24 +15,24 @@ USE pawstay;
 -- Total biaya diambil dari function hitungTotalBiaya (tidak dihitung ulang).
 -- Booking yang belum punya record pembayaran ditampilkan "Belum Dibayar".
 CREATE OR REPLACE VIEW v_laporan_pemesanan AS
-SELECT b.id_booking,
-       p.nama_pemilik,
-       h.nama_hewan,
-       h.jenis_hewan,
-       k.nomor_kandang,
-       t.nama_tipe,
-       b.tgl_masuk,
-       b.tgl_keluar,
-       b.status_booking,
-       hitungTotalBiaya(b.id_booking) AS total_biaya,
-       COALESCE(pb.status_bayar, 'Belum Dibayar') AS status_bayar
-FROM booking b
-JOIN hewan h        ON b.id_hewan = h.id_hewan
-JOIN pemilik p      ON h.id_pemilik = p.id_pemilik
-JOIN kandang k      ON b.id_kandang = k.id_kandang
-JOIN tipe_kandang t ON k.id_tipe = t.id_tipe
-LEFT JOIN pembayaran pb ON b.id_booking = pb.id_booking
-ORDER BY b.id_booking;
+SELECT booking.id_booking,
+       pemilik.nama_pemilik,
+       hewan.nama_hewan,
+       hewan.jenis_hewan,
+       kandang.nomor_kandang,
+       tipe_kandang.nama_tipe,
+       booking.tgl_masuk,
+       booking.tgl_keluar,
+       booking.status_booking,
+       hitungTotalBiaya(booking.id_booking) AS total_biaya,
+       COALESCE(pembayaran.status_bayar, 'Belum Dibayar') AS status_bayar
+FROM booking
+JOIN hewan           ON booking.id_hewan = hewan.id_hewan
+JOIN pemilik         ON hewan.id_pemilik = pemilik.id_pemilik
+JOIN kandang         ON booking.id_kandang = kandang.id_kandang
+JOIN tipe_kandang    ON kandang.id_tipe = tipe_kandang.id_tipe
+LEFT JOIN pembayaran ON booking.id_booking = pembayaran.id_booking
+ORDER BY booking.id_booking;
 
 -- ---------- 2. Laporan pendapatan per bulan ----------
 -- Hanya pembayaran berstatus Lunas yang dihitung sebagai pendapatan.
@@ -50,15 +50,15 @@ ORDER BY tahun, bulan;
 -- Dihitung dari status kandang saat ini.
 -- persen_hunian = kandang Terisi / seluruh kandang pada tipe itu x 100.
 CREATE OR REPLACE VIEW v_laporan_hunian_kandang AS
-SELECT t.nama_tipe,
+SELECT tipe_kandang.nama_tipe,
        COUNT(*) AS total_kandang,
-       SUM(CASE WHEN k.status = 'Terisi'    THEN 1 ELSE 0 END) AS kandang_terisi,
-       SUM(CASE WHEN k.status = 'Tersedia'  THEN 1 ELSE 0 END) AS kandang_tersedia,
-       SUM(CASE WHEN k.status = 'Perawatan' THEN 1 ELSE 0 END) AS kandang_perawatan,
-       ROUND(SUM(CASE WHEN k.status = 'Terisi' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS persen_hunian
-FROM kandang k
-JOIN tipe_kandang t ON k.id_tipe = t.id_tipe
-GROUP BY t.id_tipe, t.nama_tipe;
+       SUM(CASE WHEN kandang.status = 'Terisi'    THEN 1 ELSE 0 END) AS kandang_terisi,
+       SUM(CASE WHEN kandang.status = 'Tersedia'  THEN 1 ELSE 0 END) AS kandang_tersedia,
+       SUM(CASE WHEN kandang.status = 'Perawatan' THEN 1 ELSE 0 END) AS kandang_perawatan,
+       ROUND(SUM(CASE WHEN kandang.status = 'Terisi' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS persen_hunian
+FROM kandang
+JOIN tipe_kandang ON kandang.id_tipe = tipe_kandang.id_tipe
+GROUP BY tipe_kandang.id_tipe, tipe_kandang.nama_tipe;
 
 -- ---------- Contoh pemakaian ----------
 SELECT * FROM v_laporan_pemesanan;

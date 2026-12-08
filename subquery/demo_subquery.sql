@@ -16,9 +16,9 @@ WHERE id_hewan IN (SELECT id_hewan FROM vaksinasi);
 -- 2) Subquery di SELECT (satu nilai per baris)
 --    Tampilkan setiap hewan beserta jumlah vaksinasinya.
 --    Hewan yang belum pernah divaksin tampil dengan nilai 0.
-SELECT h.nama_hewan,
-       (SELECT COUNT(*) FROM vaksinasi v WHERE v.id_hewan = h.id_hewan) AS jumlah_vaksin
-FROM hewan h;
+SELECT hewan.nama_hewan,
+       (SELECT COUNT(*) FROM vaksinasi WHERE vaksinasi.id_hewan = hewan.id_hewan) AS jumlah_vaksin
+FROM hewan;
 
 -- 3) Subquery di WHERE (perbandingan dengan nilai agregat)
 --    Tampilkan layanan yang harganya di atas rata-rata harga semua layanan.
