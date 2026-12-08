@@ -1,0 +1,107 @@
+# PawStay: Sistem Informasi Penitipan Hewan
+
+Proyek kelompok mata kuliah Basis Data (RL315). Studi kasus penitipan hewan peliharaan (kucing dan anjing) dengan 13 tabel, dirancang sampai 3NF.
+
+## Teknologi
+- MySQL 8.x (Laragon)
+- Visual Studio Code / Antigravity, Git, GitHub
+- Format file: `.sql`
+
+## Struktur folder
+
+```
+PawStay/
+├── database/
+│   ├── 01_create_database.sql      (Anggota 1)
+│   ├── 02_create_tables.sql        (Anggota 1)
+│   └── 03_insert_dummy.sql         (Anggota 1)
+├── function/
+│   └── hitung_total_biaya.sql      (Anggota 1)
+├── subquery/
+│   └── demo_subquery.sql           (Anggota 1)
+├── view/
+│   └── laporan_view.sql            (Anggota 1)
+├── procedure/
+│   ├── anggota_2/                  (booking, check-in)
+│   └── anggota_3/                  (check-out, pemeriksaan, perawatan harian)
+├── trigger/                        (Anggota 2)
+├── transaction/                    (Anggota 3)
+├── conditional_looping/            (Anggota 2)
+└── README.md
+```
+
+## Cara menjalankan
+
+Pastikan MySQL di Laragon sudah menyala (Start All), lalu dari folder `PawStay` jalankan **berurutan**:
+
+```
+mysql -u root -e "source database/01_create_database.sql"
+mysql -u root -e "source database/02_create_tables.sql"
+mysql -u root -e "source database/03_insert_dummy.sql"
+mysql -u root -e "source function/hitung_total_biaya.sql"
+mysql -u root -e "source subquery/demo_subquery.sql"
+mysql -u root -e "source view/laporan_view.sql"
+```
+
+Script bagian Anggota 2 dan 3 dijalankan setelah enam script di atas.
+
+Untuk mengulang dari awal (data kembali ke kondisi dummy), jalankan lagi `02_create_tables.sql`, lalu `03_insert_dummy.sql`, lalu script function dan view.
+
+## Kesepakatan bersama
+
+**Nilai kolom status** (dipakai oleh semua script, mohon konsisten):
+
+| Kolom | Nilai |
+|---|---|
+| `booking.status_booking` | `Dipesan`, `Check-in`, `Selesai`, `Batal` |
+| `kandang.status` | `Tersedia`, `Terisi`, `Perawatan` |
+| `pembayaran.status_bayar` | `Lunas`, `Belum Lunas` |
+| `pembayaran.metode_bayar` (di data dummy) | `Tunai`, `Transfer`, `E-Wallet` |
+
+**Aturan biaya** (function `hitungTotalBiaya`):
+- total = (tarif kandang x lama menginap) + total layanan tambahan
+- lama menginap = `tgl_keluar - tgl_masuk`, minimal dihitung 1 hari
+- hasil `NULL` kalau `id_booking` tidak ditemukan
+
+**Aturan lain:**
+- Info makan hewan dicatat di kolom `perawatan_harian.catatan`.
+- Struktur 13 tabel tidak diubah tanpa diskusi bersama.
+- Semua tabel memakai `InnoDB`.
+
+## Catatan integrasi untuk Anggota 2 dan 3
+
+- **Pembayaran:** pakai `hitungTotalBiaya(id_booking)` untuk menentukan jumlah. Jangan hitung ulang di transaction. Tabel `pembayaran` memakai `id_booking` sebagai PK, jadi satu booking hanya boleh punya satu record pembayaran.
+- **Data dummy untuk pengujian:**
+  - Booking 6, 7, 8: berstatus `Check-in` (kandang K01, K04, K06 berstatus `Terisi`).
+  - Booking 9, 10, 11: berstatus `Dipesan`, belum check-in.
+  - Booking 5: `Selesai` tapi belum punya record pembayaran.
+  - Booking 6 menempati K01 tanggal 2026-12-06 sampai 2026-12-10, bisa dipakai untuk menguji penolakan booking yang bentrok.
+  - Kandang K03 berstatus `Perawatan` (tidak boleh berubah otomatis menjadi `Tersedia`).
+- **Booking:** `id_petugas_checkin`, `id_petugas_checkout`, `waktu_checkin`, dan `waktu_checkout` boleh `NULL` sampai prosesnya dilakukan.
+- **Tanggal acuan** data dummy: hari ini = 2026-12-08.
+
+## Pembagian tugas
+
+| Anggota | Bagian | Status |
+|---|---|---|
+| 1 | Database, 13 tabel, data dummy, function biaya, subquery, 3 view laporan | Selesai |
+| 2 | Procedure booking dan check-in, conditional, trigger status kandang, looping | Belum |
+| 3 | Procedure check-out, pemeriksaan, perawatan harian, transaction pembayaran | Belum |
+
+## Pemetaan 20 kebutuhan sistem
+
+| No | Kebutuhan | Dukungan |
+|---|---|---|
+| 1-7 | Data pemilik, hewan, kandang, status kandang, petugas, dokter | Tabel dan data dummy |
+| 8 | Pencatatan pemesanan | Procedure (Anggota 2) |
+| 9 | Cegah kandang dipesan ganda | Conditional (Anggota 2) |
+| 10 | Check-in | Procedure (Anggota 2) |
+| 11 | Check-out | Procedure (Anggota 3) |
+| 12 | Status kandang otomatis | Trigger (Anggota 2) |
+| 13-14 | Layanan tambahan | Tabel `layanan`, `detail_layanan` |
+| 15 | Riwayat vaksinasi | Tabel `vaksinasi`, subquery |
+| 16 | Pemeriksaan kesehatan | Procedure (Anggota 3) |
+| 17 | Perawatan harian | Procedure (Anggota 3) |
+| 18 | Total biaya | Function `hitungTotalBiaya` |
+| 19 | Pembayaran | Transaction (Anggota 3) |
+| 20 | Laporan | 3 View |
