@@ -1,6 +1,6 @@
 -- =====================================================
 -- PawStay - function/hitung_total_biaya.sql
--- Pemilik : Anggota 1
+-- Pemilik : Haykal
 -- Kebutuhan nomor 18: menghitung total biaya penitipan
 --
 -- Rumus : total = (tarif kandang per hari x lama menginap)

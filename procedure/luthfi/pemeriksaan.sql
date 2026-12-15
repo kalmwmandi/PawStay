@@ -1,6 +1,6 @@
 -- =====================================================
--- PawStay - procedure/anggota_3/pemeriksaan.sql
--- Pemilik : Anggota 3
+-- PawStay - procedure/luthfi/pemeriksaan.sql
+-- Pemilik : Luthfi
 -- Kebutuhan nomor 16: pencatatan pemeriksaan kesehatan hewan
 --
 -- Aturan: - booking harus ada dan berstatus 'Check-in'

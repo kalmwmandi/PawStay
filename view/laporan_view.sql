@@ -1,6 +1,6 @@
 -- =====================================================
 -- PawStay - view/laporan_view.sql
--- Pemilik : Anggota 1
+-- Pemilik : Haykal
 -- Kebutuhan nomor 20: tiga laporan dalam bentuk View
 --   1) v_laporan_pemesanan       : daftar pemesanan lengkap
 --   2) v_laporan_pendapatan      : pendapatan per bulan

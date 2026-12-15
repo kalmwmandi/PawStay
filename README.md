@@ -12,21 +12,21 @@ Proyek kelompok mata kuliah Basis Data (RL315). Studi kasus penitipan hewan peli
 ```
 PawStay/
 ├── database/
-│   ├── 01_create_database.sql      (Anggota 1)
-│   ├── 02_create_tables.sql        (Anggota 1)
-│   └── 03_insert_dummy.sql         (Anggota 1)
+│   ├── 01_create_database.sql      (Haykal)
+│   ├── 02_create_tables.sql        (Haykal)
+│   └── 03_insert_dummy.sql         (Haykal)
 ├── function/
-│   └── hitung_total_biaya.sql      (Anggota 1)
+│   └── hitung_total_biaya.sql      (Haykal)
 ├── subquery/
-│   └── demo_subquery.sql           (Anggota 1)
+│   └── demo_subquery.sql           (Haykal)
 ├── view/
-│   └── laporan_view.sql            (Anggota 1)
+│   └── laporan_view.sql            (Haykal)
 ├── procedure/
-│   ├── anggota_2/                  (booking, check-in)
-│   └── anggota_3/                  (check-out, pemeriksaan, perawatan harian)
-├── trigger/                        (Anggota 2)
-├── transaction/                    (Anggota 3)
-├── conditional_looping/            (Anggota 2)
+│   ├── fadhil/                     (booking, check-in)
+│   └── luthfi/                     (check-out, pemeriksaan, perawatan harian)
+├── trigger/                        (Fadhil)
+├── transaction/                    (Luthfi)
+├── conditional_looping/            (Fadhil)
 └── README.md
 ```
 
@@ -41,9 +41,13 @@ mysql -u root -e "source database/03_insert_dummy.sql"
 mysql -u root -e "source function/hitung_total_biaya.sql"
 mysql -u root -e "source subquery/demo_subquery.sql"
 mysql -u root -e "source view/laporan_view.sql"
+mysql -u root -e "source procedure/luthfi/checkout.sql"
+mysql -u root -e "source procedure/luthfi/pemeriksaan.sql"
+mysql -u root -e "source procedure/luthfi/perawatan_harian.sql"
+mysql -u root -e "source transaction/pembayaran.sql"
 ```
 
-Script bagian Anggota 2 dan 3 dijalankan setelah enam script di atas.
+Script bagian Fadhil dan Luthfi dijalankan setelah enam script di atas.
 
 Untuk mengulang dari awal (data kembali ke kondisi dummy), jalankan lagi `02_create_tables.sql`, lalu `03_insert_dummy.sql`, lalu script function dan view.
 
@@ -68,8 +72,9 @@ Untuk mengulang dari awal (data kembali ke kondisi dummy), jalankan lagi `02_cre
 - Struktur 13 tabel tidak diubah tanpa diskusi bersama.
 - Semua tabel memakai `InnoDB`.
 - Penulisan SQL: tidak memakai alias tabel. Selalu tulis nama tabel lengkap (misalnya `booking.id_hewan`, bukan `b.id_hewan`). Alias kolom dengan `AS` hanya dipakai untuk memberi nama hasil hitungan (misalnya `AS total_biaya`). Aturan ini berlaku untuk semua anggota.
+- Pembayaran hanya bisa untuk booking berstatus `Selesai` (sudah check-out). Check-out, pemeriksaan, dan perawatan harian hanya untuk booking berstatus `Check-in`.
 
-## Catatan integrasi untuk Anggota 2 dan 3
+## Catatan integrasi untuk Fadhil dan Luthfi
 
 - **Pembayaran:** pakai `hitungTotalBiaya(id_booking)` untuk menentukan jumlah. Jangan hitung ulang di transaction. Tabel `pembayaran` memakai `id_booking` sebagai PK, jadi satu booking hanya boleh punya satu record pembayaran.
 - **Data dummy untuk pengujian:**
@@ -85,24 +90,24 @@ Untuk mengulang dari awal (data kembali ke kondisi dummy), jalankan lagi `02_cre
 
 | Anggota | Bagian | Status |
 |---|---|---|
-| 1 | Database, 13 tabel, data dummy, function biaya, subquery, 3 view laporan | Selesai |
-| 2 | Procedure booking dan check-in, conditional, trigger status kandang, looping | Belum |
-| 3 | Procedure check-out, pemeriksaan, perawatan harian, transaction pembayaran | Belum |
+| Haykal | Database, 13 tabel, data dummy, function biaya, subquery, 3 view laporan | Selesai |
+| Fadhil | Procedure booking dan check-in, conditional, trigger status kandang, looping | Belum |
+| Luthfi | Procedure check-out, pemeriksaan, perawatan harian, transaction pembayaran | Selesai (sudah diuji) |
 
 ## Pemetaan 20 kebutuhan sistem
 
 | No | Kebutuhan | Dukungan |
 |---|---|---|
 | 1-7 | Data pemilik, hewan, kandang, status kandang, petugas, dokter | Tabel dan data dummy |
-| 8 | Pencatatan pemesanan | Procedure (Anggota 2) |
-| 9 | Cegah kandang dipesan ganda | Conditional (Anggota 2) |
-| 10 | Check-in | Procedure (Anggota 2) |
-| 11 | Check-out | Procedure (Anggota 3) |
-| 12 | Status kandang otomatis | Trigger (Anggota 2) |
+| 8 | Pencatatan pemesanan | Procedure (Fadhil) |
+| 9 | Cegah kandang dipesan ganda | Conditional (Fadhil) |
+| 10 | Check-in | Procedure (Fadhil) |
+| 11 | Check-out | Procedure (Luthfi) |
+| 12 | Status kandang otomatis | Trigger (Fadhil) |
 | 13-14 | Layanan tambahan | Tabel `layanan`, `detail_layanan` |
 | 15 | Riwayat vaksinasi | Tabel `vaksinasi`, subquery |
-| 16 | Pemeriksaan kesehatan | Procedure (Anggota 3) |
-| 17 | Perawatan harian | Procedure (Anggota 3) |
+| 16 | Pemeriksaan kesehatan | Procedure (Luthfi) |
+| 17 | Perawatan harian | Procedure (Luthfi) |
 | 18 | Total biaya | Function `hitungTotalBiaya` |
-| 19 | Pembayaran | Transaction (Anggota 3) |
+| 19 | Pembayaran | Transaction (Luthfi) |
 | 20 | Laporan | 3 View |

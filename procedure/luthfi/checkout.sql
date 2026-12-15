@@ -1,6 +1,6 @@
 -- =====================================================
--- PawStay - procedure/anggota_3/checkout.sql
--- Pemilik : Anggota 3
+-- PawStay - procedure/luthfi/checkout.sql
+-- Pemilik : Luthfi
 -- Kebutuhan nomor 11: proses check-out hewan
 --
 -- Aturan: - booking harus ada dan berstatus 'Check-in'
@@ -8,7 +8,7 @@
 --         - yang diubah: id_petugas_checkout, waktu_checkout (NOW()),
 --           status_booking menjadi 'Selesai'
 --         - status kandang TIDAK diubah di sini; itu tugas trigger
---           status kandang (kebutuhan nomor 12, Anggota 2)
+--           status kandang (kebutuhan nomor 12, Fadhil)
 -- Jalankan setelah 01, 02, 03, dan function/hitung_total_biaya.sql
 -- (procedure ini memanggil function hitungTotalBiaya).
 -- =====================================================

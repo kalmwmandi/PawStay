@@ -1,6 +1,6 @@
 -- =====================================================
 -- PawStay - transaction/pembayaran.sql
--- Pemilik : Anggota 3
+-- Pemilik : Luthfi
 -- Kebutuhan nomor 19: pembayaran booking dalam satu transaction
 --
 -- Aturan: - booking harus ada dan berstatus 'Selesai' (sudah check-out)

@@ -1,6 +1,6 @@
 -- =====================================================
--- PawStay - procedure/anggota_3/perawatan_harian.sql
--- Pemilik : Anggota 3
+-- PawStay - procedure/luthfi/perawatan_harian.sql
+-- Pemilik : Luthfi
 -- Kebutuhan nomor 17: pencatatan perawatan harian hewan
 --
 -- Aturan: - booking harus ada dan berstatus 'Check-in'

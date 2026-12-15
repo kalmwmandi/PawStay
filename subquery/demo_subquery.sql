@@ -1,6 +1,6 @@
 -- =====================================================
 -- PawStay - subquery/demo_subquery.sql
--- Pemilik : Anggota 1
+-- Pemilik : Haykal
 -- Demonstrasi subquery (kebutuhan nomor 15 dan pendukung)
 -- Jalankan setelah 01, 02, dan 03 di folder database.
 -- =====================================================
