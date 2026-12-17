@@ -6,7 +6,8 @@
 -- Fungsi:
 --   1) rekap_ketersediaan_kandang(): Menggunakan CURSOR dan LOOP
 --      untuk menelusuri setiap tipe_kandang dan menghitung jumlah
---      kandang tersedia, terisi, serta estimasi potensi pendapatan harian.
+--      kandang tersedia, terisi, perawatan, serta estimasi
+--      pendapatan harian.
 --   2) simulasi_jadwal_menginap(): Menggunakan WHILE loop untuk
 --      menampilkan rincian hari demi hari selama durasi booking tertentu.
 -- Jalankan setelah 01, 02, dan 03.
@@ -28,6 +29,7 @@ BEGIN
     DECLARE v_tarif DECIMAL(10,2);
     DECLARE v_tersedia INT;
     DECLARE v_terisi INT;
+    DECLARE v_perawatan INT;
 
     DECLARE cur_tipe CURSOR FOR
         SELECT id_tipe, nama_tipe, tarif_per_hari FROM tipe_kandang;
@@ -40,6 +42,7 @@ BEGIN
         tarif_harian DECIMAL(10,2),
         jumlah_tersedia INT,
         jumlah_terisi INT,
+        jumlah_perawatan INT,
         pendapatan_harian_aktif DECIMAL(12,2)
     );
 
@@ -57,10 +60,14 @@ BEGIN
 
         SELECT COUNT(*) INTO v_terisi
         FROM kandang
-        WHERE id_tipe = v_id_tipe AND status <> 'Tersedia';
+        WHERE id_tipe = v_id_tipe AND status = 'Terisi';
+
+        SELECT COUNT(*) INTO v_perawatan
+        FROM kandang
+        WHERE id_tipe = v_id_tipe AND status = 'Perawatan';
 
         INSERT INTO tmp_rekap_kandang
-        VALUES (v_nama_tipe, v_tarif, v_tersedia, v_terisi, v_terisi * v_tarif);
+        VALUES (v_nama_tipe, v_tarif, v_tersedia, v_terisi, v_perawatan, v_terisi * v_tarif);
     END LOOP;
 
     CLOSE cur_tipe;
@@ -119,5 +126,5 @@ END //
 DELIMITER ;
 
 -- ---------- Contoh pengujian ----------
---CALL rekap_ketersediaan_kandang();
---CALL simulasi_jadwal_menginap(6);
+-- CALL rekap_ketersediaan_kandang();
+-- CALL simulasi_jadwal_menginap(6);
