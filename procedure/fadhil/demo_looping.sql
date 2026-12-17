@@ -1,10 +1,3 @@
--- =====================================================
--- PawStay - procedure/fadhil/demo_looping.sql
--- Pemilik : Fadhil
--- Demonstrasi looping dengan WHILE
--- Jalankan setelah 01, 02, dan 03.
--- =====================================================
-
 USE pawstay;
 
 DROP PROCEDURE IF EXISTS rekap_ketersediaan_kandang;
@@ -12,7 +5,6 @@ DROP PROCEDURE IF EXISTS simulasi_jadwal_menginap;
 
 DELIMITER //
 
--- 1. Rekap status kandang, satu tipe setiap putaran
 CREATE PROCEDURE rekap_ketersediaan_kandang()
 BEGIN
     DECLARE id_sekarang INT DEFAULT 1;
@@ -34,7 +26,6 @@ BEGIN
     END WHILE;
 END //
 
--- 2. Jadwal menginap, satu hari setiap putaran
 CREATE PROCEDURE simulasi_jadwal_menginap(
     IN id_booking_input INT
 )
@@ -61,7 +52,3 @@ BEGIN
 END //
 
 DELIMITER ;
-
--- ---------- Contoh pengujian ----------
--- CALL rekap_ketersediaan_kandang();
--- CALL simulasi_jadwal_menginap(6);

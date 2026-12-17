@@ -1,15 +1,3 @@
--- =====================================================
--- PawStay - procedure/luthfi/perawatan_harian.sql
--- Pemilik : Luthfi
--- Kebutuhan nomor 17: pencatatan perawatan harian hewan
---
--- Aturan: - booking harus ada dan berstatus 'Check-in'
---         - petugas harus ada di tabel petugas
---         - tanggal perawatan tidak boleh sebelum tanggal check-in
---         - info makan dicatat di kolom catatan, jadi catatan wajib diisi
--- Jalankan setelah 01, 02, dan 03 di folder database.
--- =====================================================
-
 USE pawstay;
 
 DROP PROCEDURE IF EXISTS catat_perawatan_harian;
@@ -77,13 +65,3 @@ BEGIN
 END //
 
 DELIMITER ;
-
--- ---------- Contoh pengujian (jalankan manual, satu per satu) ----------
--- Uji gagal (semuanya harus error 1644):
---   CALL catat_perawatan_harian(999, 1, '2026-12-09', 'Sehat', 'Makan 2x');   -- booking tidak ditemukan
---   CALL catat_perawatan_harian(9, 1, '2026-12-09', 'Sehat', 'Makan 2x');     -- booking Dipesan
---   CALL catat_perawatan_harian(7, 99, '2026-12-09', 'Sehat', 'Makan 2x');    -- petugas tidak ada
---   CALL catat_perawatan_harian(7, 2, '2026-12-09', 'Sehat', '');             -- catatan kosong
--- Uji berhasil (booking 7 berstatus Check-in):
---   CALL catat_perawatan_harian(7, 2, '2026-12-09', 'Sehat', 'Makan 2x, bermain aktif');
---   SELECT * FROM perawatan_harian WHERE id_booking = 7 ORDER BY tgl_perawatan;

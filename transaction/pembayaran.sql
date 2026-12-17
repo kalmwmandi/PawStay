@@ -1,18 +1,3 @@
--- =====================================================
--- PawStay - transaction/pembayaran.sql
--- Pemilik : Luthfi
--- Kebutuhan nomor 19: pembayaran booking dalam satu transaction
---
--- Aturan: - booking harus ada dan berstatus 'Selesai' (sudah check-out)
---         - metode bayar: Tunai, Transfer, atau E-Wallet
---         - booking yang sudah Lunas tidak boleh dibayar lagi
---         - jumlah bayar diambil dari function hitungTotalBiaya
---           (tidak dihitung ulang di sini)
---         - validasi gagal = tidak ada data berubah; simpan dengan COMMIT
---         - tabel pembayaran memakai id_booking sebagai PK (1 booking = 1 record)
--- Jalankan setelah 01, 02, 03, dan function/hitung_total_biaya.sql.
--- =====================================================
-
 USE pawstay;
 
 DROP PROCEDURE IF EXISTS bayar_booking;
@@ -28,9 +13,7 @@ BEGIN
     DECLARE status_booking_terpilih VARCHAR(20) DEFAULT NULL;
     DECLARE status_bayar_terpilih VARCHAR(20) DEFAULT NULL;
 
-
     SET total_bayar = NULL;
-
 
     SELECT booking.status_booking INTO status_booking_terpilih
     FROM booking
@@ -89,20 +72,3 @@ BEGIN
 END //
 
 DELIMITER ;
-
--- ---------- Contoh pengujian (jalankan manual, satu per satu) ----------
--- Kondisi awal: 4 record pembayaran (booking 1-4)
---   SELECT COUNT(*) AS jumlah_pembayaran_sebelum FROM pembayaran;
---
--- Uji gagal (semuanya harus error 1644, data tidak berubah):
---   CALL bayar_booking(999, 'Transfer', @total_bayar);   -- booking tidak ditemukan
---   CALL bayar_booking(7, 'Transfer', @total_bayar);     -- booking masih Check-in
---   CALL bayar_booking(5, 'Kripto', @total_bayar);       -- metode tidak valid
---   CALL bayar_booking(1, 'Tunai', @total_bayar);        -- sudah lunas
---   SELECT COUNT(*) AS jumlah_pembayaran_setelah_gagal FROM pembayaran;   -- tetap 4
---
--- Uji berhasil (booking 5: Selesai, belum punya record pembayaran):
---   CALL bayar_booking(5, 'Transfer', @total_bayar);
---   SELECT @total_bayar AS total_bayar;                  -- 300000.00
---   SELECT * FROM pembayaran WHERE id_booking = 5;
---   SELECT COUNT(*) AS jumlah_pembayaran_setelah_berhasil FROM pembayaran;  -- 5

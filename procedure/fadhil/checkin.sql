@@ -1,17 +1,3 @@
--- =====================================================
--- PawStay - procedure/fadhil/checkin.sql
--- Pemilik : Fadhil
--- Kebutuhan nomor 10: Stored Procedure check-in hewan
---
--- Aturan:
---   - Booking harus ada dan berstatus 'Dipesan'
---   - Petugas check-in harus terdaftar di tabel petugas
---   - Kandang harus berstatus 'Tersedia'
---   - Yang diubah: id_petugas_checkin, waktu_checkin (NOW()),
---     status_booking menjadi 'Check-in'
--- Jalankan setelah 01, 02, 03, dan trigger/status_kandang.sql.
--- =====================================================
-
 USE pawstay;
 
 DROP PROCEDURE IF EXISTS checkin_booking;
@@ -80,13 +66,3 @@ BEGIN
 END //
 
 DELIMITER ;
-
--- ---------- Contoh pengujian (jalankan manual, satu per satu) ----------
--- Uji gagal (semuanya harus error 1644):
---   CALL checkin_booking(999, 1);  -- booking tidak ditemukan
---   CALL checkin_booking(6, 1);    -- booking sudah Check-in
---   CALL checkin_booking(5, 1);    -- booking sudah Selesai
---   CALL checkin_booking(9, 99);   -- petugas tidak ada
--- Uji berhasil (booking 9 di data dummy berstatus 'Dipesan'):
---   CALL checkin_booking(9, 1);
---   SELECT * FROM booking WHERE id_booking = 9;

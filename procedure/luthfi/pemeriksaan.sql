@@ -1,14 +1,3 @@
--- =====================================================
--- PawStay - procedure/luthfi/pemeriksaan.sql
--- Pemilik : Luthfi
--- Kebutuhan nomor 16: pencatatan pemeriksaan kesehatan hewan
---
--- Aturan: - booking harus ada dan berstatus 'Check-in'
---         - dokter harus ada di tabel dokter
---         - tanggal periksa tidak boleh sebelum tanggal check-in
--- Jalankan setelah 01, 02, dan 03 di folder database.
--- =====================================================
-
 USE pawstay;
 
 DROP PROCEDURE IF EXISTS tambah_pemeriksaan;
@@ -69,13 +58,3 @@ BEGIN
 END //
 
 DELIMITER ;
-
--- ---------- Contoh pengujian (jalankan manual, satu per satu) ----------
--- Uji gagal (semuanya harus error 1644):
---   CALL tambah_pemeriksaan(999, 1, '2026-12-08', 'Uji');   -- booking tidak ditemukan
---   CALL tambah_pemeriksaan(9, 1, '2026-12-08', 'Uji');     -- booking Dipesan
---   CALL tambah_pemeriksaan(8, 99, '2026-12-08', 'Uji');    -- dokter tidak ada
---   CALL tambah_pemeriksaan(8, 1, '2026-12-01', 'Uji');     -- sebelum check-in
--- Uji berhasil (booking 8 berstatus Check-in):
---   CALL tambah_pemeriksaan(8, 1, '2026-12-08', 'Sehat, nafsu makan baik');
---   SELECT * FROM pemeriksaan WHERE id_booking = 8;

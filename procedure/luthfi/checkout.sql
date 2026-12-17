@@ -1,18 +1,3 @@
--- =====================================================
--- PawStay - procedure/luthfi/checkout.sql
--- Pemilik : Luthfi
--- Kebutuhan nomor 11: proses check-out hewan
---
--- Aturan: - booking harus ada dan berstatus 'Check-in'
---         - petugas check-out harus ada di tabel petugas
---         - yang diubah: id_petugas_checkout, waktu_checkout (NOW()),
---           status_booking menjadi 'Selesai'
---         - status kandang TIDAK diubah di sini; itu tugas trigger
---           status kandang (kebutuhan nomor 12, Fadhil)
--- Jalankan setelah 01, 02, 03, dan function/hitung_total_biaya.sql
--- (procedure ini memanggil function hitungTotalBiaya).
--- =====================================================
-
 USE pawstay;
 
 DROP PROCEDURE IF EXISTS checkout_booking;
@@ -65,15 +50,3 @@ BEGIN
 END //
 
 DELIMITER ;
-
--- ---------- Contoh pengujian (jalankan manual, satu per satu) ----------
--- Uji gagal (semuanya harus error 1644):
---   CALL checkout_booking(999, 1);   -- booking tidak ditemukan
---   CALL checkout_booking(9, 1);     -- booking Dipesan, belum check-in
---   CALL checkout_booking(5, 1);     -- booking sudah Selesai
---   CALL checkout_booking(6, 99);    -- petugas tidak ada
--- Uji berhasil (booking 6 berstatus Check-in, total_biaya = 355000.00):
---   CALL checkout_booking(6, 1);
---   SELECT * FROM booking WHERE id_booking = 6;
--- Booking 6 hanya bisa di-check-out sekali. Untuk mengulang, kembalikan
--- data dummy (jalankan lagi 02_create_tables.sql dan 03_insert_dummy.sql).

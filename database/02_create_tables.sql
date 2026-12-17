@@ -1,14 +1,5 @@
--- =====================================================
--- PawStay - 02_create_tables.sql
--- Fungsi : Membuat 13 tabel beserta PK, FK, dan relasinya
--- Catatan: Script ini aman dijalankan ulang. Tabel lama
---          dihapus dulu (urutan: anak -> induk), jadi data
---          yang ada di dalamnya ikut hilang.
--- =====================================================
-
 USE pawstay;
 
--- ---------- Hapus tabel lama (urutan anak -> induk) ----------
 DROP TABLE IF EXISTS pembayaran;
 DROP TABLE IF EXISTS perawatan_harian;
 DROP TABLE IF EXISTS pemeriksaan;
@@ -23,7 +14,6 @@ DROP TABLE IF EXISTS tipe_kandang;
 DROP TABLE IF EXISTS hewan;
 DROP TABLE IF EXISTS pemilik;
 
--- ---------- 1. pemilik ----------
 CREATE TABLE pemilik (
     id_pemilik    INT AUTO_INCREMENT PRIMARY KEY,
     nama_pemilik  VARCHAR(100) NOT NULL,
@@ -32,7 +22,6 @@ CREATE TABLE pemilik (
     email         VARCHAR(100)
 ) ENGINE=InnoDB;
 
--- ---------- 2. hewan ----------
 CREATE TABLE hewan (
     id_hewan       INT AUTO_INCREMENT PRIMARY KEY,
     id_pemilik     INT          NOT NULL,
@@ -45,7 +34,6 @@ CREATE TABLE hewan (
     FOREIGN KEY (id_pemilik) REFERENCES pemilik(id_pemilik)
 ) ENGINE=InnoDB;
 
--- ---------- 3. tipe_kandang ----------
 CREATE TABLE tipe_kandang (
     id_tipe         INT AUTO_INCREMENT PRIMARY KEY,
     nama_tipe       VARCHAR(30)   NOT NULL,
@@ -53,7 +41,6 @@ CREATE TABLE tipe_kandang (
     tarif_per_hari  DECIMAL(10,2) NOT NULL
 ) ENGINE=InnoDB;
 
--- ---------- 4. kandang ----------
 CREATE TABLE kandang (
     id_kandang     INT AUTO_INCREMENT PRIMARY KEY,
     nomor_kandang  VARCHAR(10) NOT NULL,
@@ -62,7 +49,6 @@ CREATE TABLE kandang (
     FOREIGN KEY (id_tipe) REFERENCES tipe_kandang(id_tipe)
 ) ENGINE=InnoDB;
 
--- ---------- 5. petugas ----------
 CREATE TABLE petugas (
     id_petugas    INT AUTO_INCREMENT PRIMARY KEY,
     nama_petugas  VARCHAR(100) NOT NULL,
@@ -70,16 +56,12 @@ CREATE TABLE petugas (
     no_hp         VARCHAR(15)
 ) ENGINE=InnoDB;
 
--- ---------- 6. dokter ----------
 CREATE TABLE dokter (
     id_dokter        INT AUTO_INCREMENT PRIMARY KEY,
     nama_dokter      VARCHAR(100) NOT NULL,
     no_izin_praktik  VARCHAR(30)  NOT NULL
 ) ENGINE=InnoDB;
 
--- ---------- 7. booking ----------
--- id_petugas_checkin/checkout dan waktu_checkin/checkout boleh NULL
--- karena baru terisi saat proses check-in/check-out dilakukan.
 CREATE TABLE booking (
     id_booking           INT AUTO_INCREMENT PRIMARY KEY,
     id_hewan             INT         NOT NULL,
@@ -98,14 +80,12 @@ CREATE TABLE booking (
     FOREIGN KEY (id_petugas_checkout) REFERENCES petugas(id_petugas)
 ) ENGINE=InnoDB;
 
--- ---------- 8. layanan ----------
 CREATE TABLE layanan (
     id_layanan    INT AUTO_INCREMENT PRIMARY KEY,
     nama_layanan  VARCHAR(50)   NOT NULL,
     harga         DECIMAL(10,2) NOT NULL
 ) ENGINE=InnoDB;
 
--- ---------- 9. detail_layanan ----------
 CREATE TABLE detail_layanan (
     id_detail   INT AUTO_INCREMENT PRIMARY KEY,
     id_booking  INT NOT NULL,
@@ -115,7 +95,6 @@ CREATE TABLE detail_layanan (
     FOREIGN KEY (id_layanan) REFERENCES layanan(id_layanan)
 ) ENGINE=InnoDB;
 
--- ---------- 10. vaksinasi ----------
 CREATE TABLE vaksinasi (
     id_vaksinasi  INT AUTO_INCREMENT PRIMARY KEY,
     id_hewan      INT         NOT NULL,
@@ -126,7 +105,6 @@ CREATE TABLE vaksinasi (
     FOREIGN KEY (id_dokter) REFERENCES dokter(id_dokter)
 ) ENGINE=InnoDB;
 
--- ---------- 11. pemeriksaan ----------
 CREATE TABLE pemeriksaan (
     id_pemeriksaan  INT AUTO_INCREMENT PRIMARY KEY,
     id_booking      INT  NOT NULL,
@@ -137,8 +115,6 @@ CREATE TABLE pemeriksaan (
     FOREIGN KEY (id_dokter)  REFERENCES dokter(id_dokter)
 ) ENGINE=InnoDB;
 
--- ---------- 12. perawatan_harian ----------
--- Info makan dicatat di kolom catatan (kebutuhan nomor 17).
 CREATE TABLE perawatan_harian (
     id_perawatan   INT AUTO_INCREMENT PRIMARY KEY,
     id_booking     INT  NOT NULL,
@@ -150,10 +126,6 @@ CREATE TABLE perawatan_harian (
     FOREIGN KEY (id_petugas) REFERENCES petugas(id_petugas)
 ) ENGINE=InnoDB;
 
--- ---------- 13. pembayaran ----------
--- id_booking adalah PK sekaligus FK, jadi satu booking hanya
--- boleh punya satu record pembayaran (relasi 1:1).
--- tgl_bayar boleh NULL karena belum lunas berarti belum ada tanggal bayar.
 CREATE TABLE pembayaran (
     id_booking    INT PRIMARY KEY,
     tgl_bayar     DATE,
