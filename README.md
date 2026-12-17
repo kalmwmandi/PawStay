@@ -21,12 +21,19 @@ PawStay/
 │   └── demo_subquery.sql           (Haykal)
 ├── view/
 │   └── laporan_view.sql            (Haykal)
+├── trigger/
+│   └── status_kandang.sql          (Fadhil)
 ├── procedure/
-│   ├── fadhil/                     (booking, check-in)
-│   └── luthfi/                     (check-out, pemeriksaan, perawatan harian)
-├── trigger/                        (Fadhil)
-├── transaction/                    (Luthfi)
-├── conditional_looping/            (Fadhil)
+│   ├── fadhil/
+│   │   ├── booking.sql             (Fadhil)
+│   │   ├── checkin.sql             (Fadhil)
+│   │   └── demo_looping.sql        (Fadhil)
+│   └── luthfi/
+│       ├── checkout.sql            (Luthfi)
+│       ├── pemeriksaan.sql         (Luthfi)
+│       └── perawatan_harian.sql    (Luthfi)
+├── transaction/
+│   └── pembayaran.sql              (Luthfi)
 └── README.md
 ```
 
@@ -41,15 +48,36 @@ mysql -u root -e "source database/03_insert_dummy.sql"
 mysql -u root -e "source function/hitung_total_biaya.sql"
 mysql -u root -e "source subquery/demo_subquery.sql"
 mysql -u root -e "source view/laporan_view.sql"
+mysql -u root -e "source trigger/status_kandang.sql"
+mysql -u root -e "source procedure/fadhil/booking.sql"
+mysql -u root -e "source procedure/fadhil/checkin.sql"
+mysql -u root -e "source procedure/fadhil/demo_looping.sql"
 mysql -u root -e "source procedure/luthfi/checkout.sql"
 mysql -u root -e "source procedure/luthfi/pemeriksaan.sql"
 mysql -u root -e "source procedure/luthfi/perawatan_harian.sql"
 mysql -u root -e "source transaction/pembayaran.sql"
 ```
 
-Script bagian Fadhil dan Luthfi dijalankan setelah enam script di atas.
+Contoh pengujian procedure dan transaction (jalankan di MySQL setelah semua script di atas terpasang):
 
-Untuk mengulang dari awal (data kembali ke kondisi dummy), jalankan lagi `02_create_tables.sql`, lalu `03_insert_dummy.sql`, lalu script function dan view.
+```sql
+USE pawstay;
+
+-- Bagian Fadhil
+CALL tambah_booking(1, 7, '2026-12-20', '2026-12-23');
+CALL checkin_booking(9, 1);
+CALL rekap_ketersediaan_kandang();
+CALL simulasi_jadwal_menginap(6);
+
+-- Bagian Luthfi
+CALL checkout_booking(6, 1);
+CALL tambah_pemeriksaan(8, 1, '2026-12-08', 'Sehat, nafsu makan baik');
+CALL catat_perawatan_harian(7, 2, '2026-12-09', 'Sehat', 'Makan 2x, bermain aktif');
+CALL bayar_booking(5, 'Transfer', @total_bayar);
+SELECT @total_bayar AS total_bayar;
+```
+
+Untuk mengulang dari awal (data kembali ke kondisi dummy), jalankan lagi mulai dari `02_create_tables.sql` sampai `transaction/pembayaran.sql` (karena `DROP TABLE` di `02_create_tables.sql` juga menghapus trigger pada tabel `booking`).
 
 ## Kesepakatan bersama
 
@@ -91,7 +119,7 @@ Untuk mengulang dari awal (data kembali ke kondisi dummy), jalankan lagi `02_cre
 | Anggota | Bagian | Status |
 |---|---|---|
 | Haykal | Database, 13 tabel, data dummy, function biaya, subquery, 3 view laporan | Selesai |
-| Fadhil | Procedure booking dan check-in, conditional, trigger status kandang, looping | Belum |
+| Fadhil | Procedure booking dan check-in, conditional, trigger status kandang, looping | Selesai (sudah diuji) |
 | Luthfi | Procedure check-out, pemeriksaan, perawatan harian, transaction pembayaran | Selesai (sudah diuji) |
 
 ## Pemetaan 20 kebutuhan sistem
