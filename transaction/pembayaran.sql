@@ -8,7 +8,7 @@
 --         - booking yang sudah Lunas tidak boleh dibayar lagi
 --         - jumlah bayar diambil dari function hitungTotalBiaya
 --           (tidak dihitung ulang di sini)
---         - jika ada error apa pun: ROLLBACK, tidak ada data yang tersimpan
+--         - validasi gagal = tidak ada data berubah; simpan dengan COMMIT
 --         - tabel pembayaran memakai id_booking sebagai PK (1 booking = 1 record)
 -- Jalankan setelah 01, 02, 03, dan function/hitung_total_biaya.sql.
 -- =====================================================
@@ -28,20 +28,13 @@ BEGIN
     DECLARE status_booking_terpilih VARCHAR(20) DEFAULT NULL;
     DECLARE status_bayar_terpilih VARCHAR(20) DEFAULT NULL;
 
-    DECLARE EXIT HANDLER FOR SQLEXCEPTION
-    BEGIN
-        ROLLBACK;
-        RESIGNAL;
-    END;
 
     SET total_bayar = NULL;
 
-    START TRANSACTION;
 
     SELECT booking.status_booking INTO status_booking_terpilih
     FROM booking
-    WHERE booking.id_booking = id_booking_input
-    FOR UPDATE;
+    WHERE booking.id_booking = id_booking_input;
 
     IF status_booking_terpilih IS NULL THEN
         SIGNAL SQLSTATE '45000'
@@ -60,8 +53,7 @@ BEGIN
 
     SELECT pembayaran.status_bayar INTO status_bayar_terpilih
     FROM pembayaran
-    WHERE pembayaran.id_booking = id_booking_input
-    FOR UPDATE;
+    WHERE pembayaran.id_booking = id_booking_input;
 
     IF status_bayar_terpilih = 'Lunas' THEN
         SIGNAL SQLSTATE '45000'
@@ -75,6 +67,8 @@ BEGIN
         SET MESSAGE_TEXT = 'Total biaya tidak dapat dihitung';
     END IF;
 
+    START TRANSACTION;
+
     IF status_bayar_terpilih IS NULL THEN
         INSERT INTO pembayaran (id_booking, tgl_bayar, metode_bayar, jumlah_bayar, status_bayar)
         VALUES (id_booking_input, CURDATE(), metode_bayar_input, total_bayar, 'Lunas');
@@ -87,7 +81,11 @@ BEGIN
         WHERE pembayaran.id_booking = id_booking_input;
     END IF;
 
-    COMMIT;
+    IF total_bayar > 0 THEN
+        COMMIT;
+    ELSE
+        ROLLBACK;
+    END IF;
 END //
 
 DELIMITER ;
@@ -96,7 +94,7 @@ DELIMITER ;
 -- Kondisi awal: 4 record pembayaran (booking 1-4)
 --   SELECT COUNT(*) AS jumlah_pembayaran_sebelum FROM pembayaran;
 --
--- Uji gagal (semuanya harus error 1644 dan di-ROLLBACK):
+-- Uji gagal (semuanya harus error 1644, data tidak berubah):
 --   CALL bayar_booking(999, 'Transfer', @total_bayar);   -- booking tidak ditemukan
 --   CALL bayar_booking(7, 'Transfer', @total_bayar);     -- booking masih Check-in
 --   CALL bayar_booking(5, 'Kripto', @total_bayar);       -- metode tidak valid
