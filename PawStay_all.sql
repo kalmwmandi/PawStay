@@ -799,15 +799,7 @@ DELIMITER ;
 -- =====================================================
 -- PawStay - procedure/fadhil/demo_looping.sql
 -- Pemilik : Fadhil
--- Kebutuhan tambahan: Demonstrasi Looping (LOOP + CURSOR & WHILE)
---
--- Fungsi:
---   1) rekap_ketersediaan_kandang(): Menggunakan CURSOR dan LOOP
---      untuk menelusuri setiap tipe_kandang dan menghitung jumlah
---      kandang tersedia, terisi, perawatan, serta estimasi
---      pendapatan harian.
---   2) simulasi_jadwal_menginap(): Menggunakan WHILE loop untuk
---      menampilkan rincian hari demi hari selama durasi booking tertentu.
+-- Demonstrasi looping dengan WHILE
 -- Jalankan setelah 01, 02, dan 03.
 -- =====================================================
 
@@ -818,107 +810,52 @@ DROP PROCEDURE IF EXISTS simulasi_jadwal_menginap;
 
 DELIMITER //
 
--- 1. Demonstrasi LOOP dengan CURSOR
+-- 1. Rekap status kandang, satu tipe setiap putaran
 CREATE PROCEDURE rekap_ketersediaan_kandang()
 BEGIN
-    DECLARE selesai INT DEFAULT FALSE;
-    DECLARE v_id_tipe INT;
-    DECLARE v_nama_tipe VARCHAR(30);
-    DECLARE v_tarif DECIMAL(10,2);
-    DECLARE v_tersedia INT;
-    DECLARE v_terisi INT;
-    DECLARE v_perawatan INT;
+    DECLARE id_sekarang INT DEFAULT 1;
+    DECLARE id_terakhir INT;
 
-    DECLARE cur_tipe CURSOR FOR
-        SELECT id_tipe, nama_tipe, tarif_per_hari FROM tipe_kandang;
+    SELECT MAX(id_tipe) INTO id_terakhir FROM tipe_kandang;
 
-    DECLARE CONTINUE HANDLER FOR NOT FOUND SET selesai = TRUE;
+    WHILE id_sekarang <= id_terakhir DO
+        SELECT tipe_kandang.nama_tipe,
+               SUM(CASE WHEN kandang.status = 'Tersedia' THEN 1 ELSE 0 END) AS jumlah_tersedia,
+               SUM(CASE WHEN kandang.status = 'Terisi' THEN 1 ELSE 0 END) AS jumlah_terisi,
+               SUM(CASE WHEN kandang.status = 'Perawatan' THEN 1 ELSE 0 END) AS jumlah_perawatan
+        FROM tipe_kandang
+        JOIN kandang ON tipe_kandang.id_tipe = kandang.id_tipe
+        WHERE tipe_kandang.id_tipe = id_sekarang
+        GROUP BY tipe_kandang.nama_tipe;
 
-    DROP TEMPORARY TABLE IF EXISTS tmp_rekap_kandang;
-    CREATE TEMPORARY TABLE tmp_rekap_kandang (
-        tipe_kandang VARCHAR(30),
-        tarif_harian DECIMAL(10,2),
-        jumlah_tersedia INT,
-        jumlah_terisi INT,
-        jumlah_perawatan INT,
-        pendapatan_harian_aktif DECIMAL(12,2)
-    );
-
-    OPEN cur_tipe;
-
-    baca_loop: LOOP
-        FETCH cur_tipe INTO v_id_tipe, v_nama_tipe, v_tarif;
-        IF selesai THEN
-            LEAVE baca_loop;
-        END IF;
-
-        SELECT COUNT(*) INTO v_tersedia
-        FROM kandang
-        WHERE id_tipe = v_id_tipe AND status = 'Tersedia';
-
-        SELECT COUNT(*) INTO v_terisi
-        FROM kandang
-        WHERE id_tipe = v_id_tipe AND status = 'Terisi';
-
-        SELECT COUNT(*) INTO v_perawatan
-        FROM kandang
-        WHERE id_tipe = v_id_tipe AND status = 'Perawatan';
-
-        INSERT INTO tmp_rekap_kandang
-        VALUES (v_nama_tipe, v_tarif, v_tersedia, v_terisi, v_perawatan, v_terisi * v_tarif);
-    END LOOP;
-
-    CLOSE cur_tipe;
-
-    SELECT * FROM tmp_rekap_kandang;
-    DROP TEMPORARY TABLE IF EXISTS tmp_rekap_kandang;
+        SET id_sekarang = id_sekarang + 1;
+    END WHILE;
 END //
 
--- 2. Demonstrasi WHILE Loop (rincian hari menginap per booking)
+-- 2. Jadwal menginap, satu hari setiap putaran
 CREATE PROCEDURE simulasi_jadwal_menginap(
     IN id_booking_input INT
 )
 BEGIN
-    DECLARE v_tgl_masuk DATE;
-    DECLARE v_tgl_keluar DATE;
-    DECLARE v_tgl_jalan DATE;
-    DECLARE v_hari_ke INT DEFAULT 1;
+    DECLARE tanggal_jalan DATE;
+    DECLARE tanggal_keluar DATE;
+    DECLARE hari INT DEFAULT 1;
 
-    SELECT tgl_masuk, tgl_keluar INTO v_tgl_masuk, v_tgl_keluar
+    SELECT tgl_masuk, tgl_keluar INTO tanggal_jalan, tanggal_keluar
     FROM booking
     WHERE id_booking = id_booking_input;
 
-    IF v_tgl_masuk IS NULL THEN
+    IF tanggal_jalan IS NULL THEN
         SIGNAL SQLSTATE '45000'
         SET MESSAGE_TEXT = 'Booking tidak ditemukan';
     END IF;
 
-    DROP TEMPORARY TABLE IF EXISTS tmp_jadwal_inap;
-    CREATE TEMPORARY TABLE tmp_jadwal_inap (
-        hari_ke INT,
-        tanggal DATE,
-        aktivitas VARCHAR(100)
-    );
+    WHILE tanggal_jalan < tanggal_keluar DO
+        SELECT hari AS hari_ke, tanggal_jalan AS tanggal;
 
-    SET v_tgl_jalan = v_tgl_masuk;
-
-    WHILE v_tgl_jalan < v_tgl_keluar DO
-        INSERT INTO tmp_jadwal_inap
-        VALUES (
-            v_hari_ke,
-            v_tgl_jalan,
-            CASE
-                WHEN v_hari_ke = 1 THEN 'Check-in & Pemeriksaan Awal'
-                ELSE 'Perawatan Harian & Pemberian Makan'
-            END
-        );
-
-        SET v_tgl_jalan = DATE_ADD(v_tgl_jalan, INTERVAL 1 DAY);
-        SET v_hari_ke = v_hari_ke + 1;
+        SET tanggal_jalan = DATE_ADD(tanggal_jalan, INTERVAL 1 DAY);
+        SET hari = hari + 1;
     END WHILE;
-
-    SELECT * FROM tmp_jadwal_inap;
-    DROP TEMPORARY TABLE IF EXISTS tmp_jadwal_inap;
 END //
 
 DELIMITER ;
@@ -926,6 +863,7 @@ DELIMITER ;
 -- ---------- Contoh pengujian ----------
 -- CALL rekap_ketersediaan_kandang();
 -- CALL simulasi_jadwal_menginap(6);
+
 DELIMITER ;
 
 
@@ -1204,7 +1142,7 @@ DELIMITER ;
 --         - booking yang sudah Lunas tidak boleh dibayar lagi
 --         - jumlah bayar diambil dari function hitungTotalBiaya
 --           (tidak dihitung ulang di sini)
---         - jika ada error apa pun: ROLLBACK, tidak ada data yang tersimpan
+--         - validasi gagal = tidak ada data berubah; simpan dengan COMMIT
 --         - tabel pembayaran memakai id_booking sebagai PK (1 booking = 1 record)
 -- Jalankan setelah 01, 02, 03, dan function/hitung_total_biaya.sql.
 -- =====================================================
@@ -1224,20 +1162,13 @@ BEGIN
     DECLARE status_booking_terpilih VARCHAR(20) DEFAULT NULL;
     DECLARE status_bayar_terpilih VARCHAR(20) DEFAULT NULL;
 
-    DECLARE EXIT HANDLER FOR SQLEXCEPTION
-    BEGIN
-        ROLLBACK;
-        RESIGNAL;
-    END;
 
     SET total_bayar = NULL;
 
-    START TRANSACTION;
 
     SELECT booking.status_booking INTO status_booking_terpilih
     FROM booking
-    WHERE booking.id_booking = id_booking_input
-    FOR UPDATE;
+    WHERE booking.id_booking = id_booking_input;
 
     IF status_booking_terpilih IS NULL THEN
         SIGNAL SQLSTATE '45000'
@@ -1256,8 +1187,7 @@ BEGIN
 
     SELECT pembayaran.status_bayar INTO status_bayar_terpilih
     FROM pembayaran
-    WHERE pembayaran.id_booking = id_booking_input
-    FOR UPDATE;
+    WHERE pembayaran.id_booking = id_booking_input;
 
     IF status_bayar_terpilih = 'Lunas' THEN
         SIGNAL SQLSTATE '45000'
@@ -1271,6 +1201,8 @@ BEGIN
         SET MESSAGE_TEXT = 'Total biaya tidak dapat dihitung';
     END IF;
 
+    START TRANSACTION;
+
     IF status_bayar_terpilih IS NULL THEN
         INSERT INTO pembayaran (id_booking, tgl_bayar, metode_bayar, jumlah_bayar, status_bayar)
         VALUES (id_booking_input, CURDATE(), metode_bayar_input, total_bayar, 'Lunas');
@@ -1283,7 +1215,11 @@ BEGIN
         WHERE pembayaran.id_booking = id_booking_input;
     END IF;
 
-    COMMIT;
+    IF total_bayar > 0 THEN
+        COMMIT;
+    ELSE
+        ROLLBACK;
+    END IF;
 END //
 
 DELIMITER ;
@@ -1292,7 +1228,7 @@ DELIMITER ;
 -- Kondisi awal: 4 record pembayaran (booking 1-4)
 --   SELECT COUNT(*) AS jumlah_pembayaran_sebelum FROM pembayaran;
 --
--- Uji gagal (semuanya harus error 1644 dan di-ROLLBACK):
+-- Uji gagal (semuanya harus error 1644, data tidak berubah):
 --   CALL bayar_booking(999, 'Transfer', @total_bayar);   -- booking tidak ditemukan
 --   CALL bayar_booking(7, 'Transfer', @total_bayar);     -- booking masih Check-in
 --   CALL bayar_booking(5, 'Kripto', @total_bayar);       -- metode tidak valid
