@@ -6,6 +6,7 @@
 -- Aturan:
 --   - Booking harus ada dan berstatus 'Dipesan'
 --   - Petugas check-in harus terdaftar di tabel petugas
+--   - Kandang harus berstatus 'Tersedia'
 --   - Yang diubah: id_petugas_checkin, waktu_checkin (NOW()),
 --     status_booking menjadi 'Check-in'
 -- Jalankan setelah 01, 02, 03, dan trigger/status_kandang.sql.
@@ -24,6 +25,7 @@ CREATE PROCEDURE checkin_booking(
 BEGIN
     DECLARE status_booking_terpilih VARCHAR(20) DEFAULT NULL;
     DECLARE jumlah_petugas INT DEFAULT 0;
+    DECLARE status_kandang_terpilih VARCHAR(20) DEFAULT NULL;
 
     SELECT status_booking INTO status_booking_terpilih
     FROM booking
@@ -48,23 +50,33 @@ BEGIN
         SET MESSAGE_TEXT = 'Petugas tidak ditemukan';
     END IF;
 
+    SELECT kandang.status INTO status_kandang_terpilih
+    FROM booking
+    JOIN kandang ON booking.id_kandang = kandang.id_kandang
+    WHERE booking.id_booking = id_booking_input;
+
+    IF status_kandang_terpilih <> 'Tersedia' THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Kandang masih terisi atau sedang perawatan';
+    END IF;
+
     UPDATE booking
     SET id_petugas_checkin = id_petugas_input,
         waktu_checkin = NOW(),
         status_booking = 'Check-in'
     WHERE id_booking = id_booking_input;
 
-    SELECT b.id_booking,
-           h.nama_hewan,
-           k.nomor_kandang,
-           p.nama_petugas AS petugas_checkin,
-           b.waktu_checkin,
-           b.status_booking
-    FROM booking b
-    JOIN hewan h ON b.id_hewan = h.id_hewan
-    JOIN kandang k ON b.id_kandang = k.id_kandang
-    JOIN petugas p ON b.id_petugas_checkin = p.id_petugas
-    WHERE b.id_booking = id_booking_input;
+    SELECT booking.id_booking,
+           hewan.nama_hewan,
+           kandang.nomor_kandang,
+           petugas.nama_petugas AS petugas_checkin,
+           booking.waktu_checkin,
+           booking.status_booking
+    FROM booking
+    JOIN hewan ON booking.id_hewan = hewan.id_hewan
+    JOIN kandang ON booking.id_kandang = kandang.id_kandang
+    JOIN petugas ON booking.id_petugas_checkin = petugas.id_petugas
+    WHERE booking.id_booking = id_booking_input;
 END //
 
 DELIMITER ;
