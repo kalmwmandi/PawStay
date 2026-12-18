@@ -1,5 +1,6 @@
 USE pawstay;
 
+-- Fitur 20: Laporan pemesanan
 CREATE OR REPLACE VIEW v_laporan_pemesanan AS
 SELECT booking.id_booking,
        pemilik.nama_pemilik,
@@ -20,6 +21,7 @@ JOIN tipe_kandang    ON kandang.id_tipe = tipe_kandang.id_tipe
 LEFT JOIN pembayaran ON booking.id_booking = pembayaran.id_booking
 ORDER BY booking.id_booking;
 
+-- Fitur 20: Laporan pendapatan per periode
 CREATE OR REPLACE VIEW v_laporan_pendapatan AS
 SELECT YEAR(tgl_bayar)  AS tahun,
        MONTH(tgl_bayar) AS bulan,
@@ -30,6 +32,7 @@ WHERE status_bayar = 'Lunas'
 GROUP BY YEAR(tgl_bayar), MONTH(tgl_bayar)
 ORDER BY tahun, bulan;
 
+-- Fitur 20: Laporan tingkat hunian kandang
 CREATE OR REPLACE VIEW v_laporan_hunian_kandang AS
 SELECT tipe_kandang.nama_tipe,
        COUNT(*) AS total_kandang,

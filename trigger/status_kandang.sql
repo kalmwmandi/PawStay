@@ -5,6 +5,7 @@ DROP TRIGGER IF EXISTS trg_kandang_after_booking_update;
 
 DELIMITER //
 
+-- Fitur 12: Status kandang berubah otomatis saat check-in dan check-out
 CREATE TRIGGER trg_kandang_after_booking_insert
 AFTER INSERT ON booking
 FOR EACH ROW
@@ -15,6 +16,7 @@ BEGIN
     END IF;
 END //
 
+-- Fitur 12: Status kandang berubah otomatis saat check-in dan check-out
 CREATE TRIGGER trg_kandang_after_booking_update
 AFTER UPDATE ON booking
 FOR EACH ROW

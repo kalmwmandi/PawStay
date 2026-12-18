@@ -14,6 +14,7 @@ DROP TABLE IF EXISTS tipe_kandang;
 DROP TABLE IF EXISTS hewan;
 DROP TABLE IF EXISTS pemilik;
 
+-- Fitur 01: Menyimpan data pemilik hewan
 CREATE TABLE pemilik (
     id_pemilik    INT AUTO_INCREMENT PRIMARY KEY,
     nama_pemilik  VARCHAR(100) NOT NULL,
@@ -22,6 +23,7 @@ CREATE TABLE pemilik (
     email         VARCHAR(100)
 ) ENGINE=InnoDB;
 
+-- Fitur 02: Menyimpan data hewan
 CREATE TABLE hewan (
     id_hewan       INT AUTO_INCREMENT PRIMARY KEY,
     id_pemilik     INT          NOT NULL,
@@ -31,9 +33,11 @@ CREATE TABLE hewan (
     umur_tahun     INT,
     berat_kg       DECIMAL(5,2),
     jenis_kelamin  VARCHAR(10)  NOT NULL,
+    -- Fitur 03: Satu pemilik dapat memiliki banyak hewan
     FOREIGN KEY (id_pemilik) REFERENCES pemilik(id_pemilik)
 ) ENGINE=InnoDB;
 
+-- Fitur 04: Menyimpan data kandang
 CREATE TABLE tipe_kandang (
     id_tipe         INT AUTO_INCREMENT PRIMARY KEY,
     nama_tipe       VARCHAR(30)   NOT NULL,
@@ -41,14 +45,17 @@ CREATE TABLE tipe_kandang (
     tarif_per_hari  DECIMAL(10,2) NOT NULL
 ) ENGINE=InnoDB;
 
+-- Fitur 04: Menyimpan data kandang
 CREATE TABLE kandang (
     id_kandang     INT AUTO_INCREMENT PRIMARY KEY,
     nomor_kandang  VARCHAR(10) NOT NULL,
     id_tipe        INT         NOT NULL,
+    -- Fitur 06: Mencatat status kandang
     status         VARCHAR(20) NOT NULL DEFAULT 'Tersedia',
     FOREIGN KEY (id_tipe) REFERENCES tipe_kandang(id_tipe)
 ) ENGINE=InnoDB;
 
+-- Fitur 05: Menyimpan data petugas
 CREATE TABLE petugas (
     id_petugas    INT AUTO_INCREMENT PRIMARY KEY,
     nama_petugas  VARCHAR(100) NOT NULL,
@@ -56,12 +63,14 @@ CREATE TABLE petugas (
     no_hp         VARCHAR(15)
 ) ENGINE=InnoDB;
 
+-- Fitur 07: Menyimpan data dokter hewan
 CREATE TABLE dokter (
     id_dokter        INT AUTO_INCREMENT PRIMARY KEY,
     nama_dokter      VARCHAR(100) NOT NULL,
     no_izin_praktik  VARCHAR(30)  NOT NULL
 ) ENGINE=InnoDB;
 
+-- Fitur 08: Mencatat pemesanan penitipan
 CREATE TABLE booking (
     id_booking           INT AUTO_INCREMENT PRIMARY KEY,
     id_hewan             INT         NOT NULL,
@@ -80,12 +89,14 @@ CREATE TABLE booking (
     FOREIGN KEY (id_petugas_checkout) REFERENCES petugas(id_petugas)
 ) ENGINE=InnoDB;
 
+-- Fitur 13: Menyimpan daftar layanan tambahan
 CREATE TABLE layanan (
     id_layanan    INT AUTO_INCREMENT PRIMARY KEY,
     nama_layanan  VARCHAR(50)   NOT NULL,
     harga         DECIMAL(10,2) NOT NULL
 ) ENGINE=InnoDB;
 
+-- Fitur 14: Satu pemesanan dapat memiliki banyak layanan
 CREATE TABLE detail_layanan (
     id_detail   INT AUTO_INCREMENT PRIMARY KEY,
     id_booking  INT NOT NULL,
@@ -95,6 +106,7 @@ CREATE TABLE detail_layanan (
     FOREIGN KEY (id_layanan) REFERENCES layanan(id_layanan)
 ) ENGINE=InnoDB;
 
+-- Fitur 15: Mencatat riwayat vaksinasi
 CREATE TABLE vaksinasi (
     id_vaksinasi  INT AUTO_INCREMENT PRIMARY KEY,
     id_hewan      INT         NOT NULL,
@@ -105,6 +117,7 @@ CREATE TABLE vaksinasi (
     FOREIGN KEY (id_dokter) REFERENCES dokter(id_dokter)
 ) ENGINE=InnoDB;
 
+-- Fitur 16: Mencatat pemeriksaan kesehatan
 CREATE TABLE pemeriksaan (
     id_pemeriksaan  INT AUTO_INCREMENT PRIMARY KEY,
     id_booking      INT  NOT NULL,
@@ -115,6 +128,7 @@ CREATE TABLE pemeriksaan (
     FOREIGN KEY (id_dokter)  REFERENCES dokter(id_dokter)
 ) ENGINE=InnoDB;
 
+-- Fitur 17: Mencatat perawatan harian
 CREATE TABLE perawatan_harian (
     id_perawatan   INT AUTO_INCREMENT PRIMARY KEY,
     id_booking     INT  NOT NULL,
@@ -126,6 +140,7 @@ CREATE TABLE perawatan_harian (
     FOREIGN KEY (id_petugas) REFERENCES petugas(id_petugas)
 ) ENGINE=InnoDB;
 
+-- Fitur 19: Mencatat pembayaran
 CREATE TABLE pembayaran (
     id_booking    INT PRIMARY KEY,
     tgl_bayar     DATE,

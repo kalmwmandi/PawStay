@@ -4,6 +4,7 @@ DROP PROCEDURE IF EXISTS tambah_pemeriksaan;
 
 DELIMITER //
 
+-- Fitur 16: Mencatat pemeriksaan kesehatan
 CREATE PROCEDURE tambah_pemeriksaan(
     IN id_booking_input INT,
     IN id_dokter_input INT,

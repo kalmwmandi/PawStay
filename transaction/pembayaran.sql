@@ -4,6 +4,7 @@ DROP PROCEDURE IF EXISTS bayar_booking;
 
 DELIMITER //
 
+-- Fitur 19: Mencatat pembayaran (transaction)
 CREATE PROCEDURE bayar_booking(
     IN id_booking_input INT,
     IN metode_bayar_input VARCHAR(20),

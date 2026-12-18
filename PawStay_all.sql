@@ -20,6 +20,7 @@ DROP TABLE IF EXISTS tipe_kandang;
 DROP TABLE IF EXISTS hewan;
 DROP TABLE IF EXISTS pemilik;
 
+-- Fitur 01: Menyimpan data pemilik hewan
 CREATE TABLE pemilik (
     id_pemilik    INT AUTO_INCREMENT PRIMARY KEY,
     nama_pemilik  VARCHAR(100) NOT NULL,
@@ -28,6 +29,7 @@ CREATE TABLE pemilik (
     email         VARCHAR(100)
 ) ENGINE=InnoDB;
 
+-- Fitur 02: Menyimpan data hewan
 CREATE TABLE hewan (
     id_hewan       INT AUTO_INCREMENT PRIMARY KEY,
     id_pemilik     INT          NOT NULL,
@@ -37,9 +39,11 @@ CREATE TABLE hewan (
     umur_tahun     INT,
     berat_kg       DECIMAL(5,2),
     jenis_kelamin  VARCHAR(10)  NOT NULL,
+    -- Fitur 03: Satu pemilik dapat memiliki banyak hewan
     FOREIGN KEY (id_pemilik) REFERENCES pemilik(id_pemilik)
 ) ENGINE=InnoDB;
 
+-- Fitur 04: Menyimpan data kandang
 CREATE TABLE tipe_kandang (
     id_tipe         INT AUTO_INCREMENT PRIMARY KEY,
     nama_tipe       VARCHAR(30)   NOT NULL,
@@ -47,14 +51,17 @@ CREATE TABLE tipe_kandang (
     tarif_per_hari  DECIMAL(10,2) NOT NULL
 ) ENGINE=InnoDB;
 
+-- Fitur 04: Menyimpan data kandang
 CREATE TABLE kandang (
     id_kandang     INT AUTO_INCREMENT PRIMARY KEY,
     nomor_kandang  VARCHAR(10) NOT NULL,
     id_tipe        INT         NOT NULL,
+    -- Fitur 06: Mencatat status kandang
     status         VARCHAR(20) NOT NULL DEFAULT 'Tersedia',
     FOREIGN KEY (id_tipe) REFERENCES tipe_kandang(id_tipe)
 ) ENGINE=InnoDB;
 
+-- Fitur 05: Menyimpan data petugas
 CREATE TABLE petugas (
     id_petugas    INT AUTO_INCREMENT PRIMARY KEY,
     nama_petugas  VARCHAR(100) NOT NULL,
@@ -62,12 +69,14 @@ CREATE TABLE petugas (
     no_hp         VARCHAR(15)
 ) ENGINE=InnoDB;
 
+-- Fitur 07: Menyimpan data dokter hewan
 CREATE TABLE dokter (
     id_dokter        INT AUTO_INCREMENT PRIMARY KEY,
     nama_dokter      VARCHAR(100) NOT NULL,
     no_izin_praktik  VARCHAR(30)  NOT NULL
 ) ENGINE=InnoDB;
 
+-- Fitur 08: Mencatat pemesanan penitipan
 CREATE TABLE booking (
     id_booking           INT AUTO_INCREMENT PRIMARY KEY,
     id_hewan             INT         NOT NULL,
@@ -86,12 +95,14 @@ CREATE TABLE booking (
     FOREIGN KEY (id_petugas_checkout) REFERENCES petugas(id_petugas)
 ) ENGINE=InnoDB;
 
+-- Fitur 13: Menyimpan daftar layanan tambahan
 CREATE TABLE layanan (
     id_layanan    INT AUTO_INCREMENT PRIMARY KEY,
     nama_layanan  VARCHAR(50)   NOT NULL,
     harga         DECIMAL(10,2) NOT NULL
 ) ENGINE=InnoDB;
 
+-- Fitur 14: Satu pemesanan dapat memiliki banyak layanan
 CREATE TABLE detail_layanan (
     id_detail   INT AUTO_INCREMENT PRIMARY KEY,
     id_booking  INT NOT NULL,
@@ -101,6 +112,7 @@ CREATE TABLE detail_layanan (
     FOREIGN KEY (id_layanan) REFERENCES layanan(id_layanan)
 ) ENGINE=InnoDB;
 
+-- Fitur 15: Mencatat riwayat vaksinasi
 CREATE TABLE vaksinasi (
     id_vaksinasi  INT AUTO_INCREMENT PRIMARY KEY,
     id_hewan      INT         NOT NULL,
@@ -111,6 +123,7 @@ CREATE TABLE vaksinasi (
     FOREIGN KEY (id_dokter) REFERENCES dokter(id_dokter)
 ) ENGINE=InnoDB;
 
+-- Fitur 16: Mencatat pemeriksaan kesehatan
 CREATE TABLE pemeriksaan (
     id_pemeriksaan  INT AUTO_INCREMENT PRIMARY KEY,
     id_booking      INT  NOT NULL,
@@ -121,6 +134,7 @@ CREATE TABLE pemeriksaan (
     FOREIGN KEY (id_dokter)  REFERENCES dokter(id_dokter)
 ) ENGINE=InnoDB;
 
+-- Fitur 17: Mencatat perawatan harian
 CREATE TABLE perawatan_harian (
     id_perawatan   INT AUTO_INCREMENT PRIMARY KEY,
     id_booking     INT  NOT NULL,
@@ -132,6 +146,7 @@ CREATE TABLE perawatan_harian (
     FOREIGN KEY (id_petugas) REFERENCES petugas(id_petugas)
 ) ENGINE=InnoDB;
 
+-- Fitur 19: Mencatat pembayaran
 CREATE TABLE pembayaran (
     id_booking    INT PRIMARY KEY,
     tgl_bayar     DATE,
@@ -266,6 +281,7 @@ DROP FUNCTION IF EXISTS hitungTotalBiaya;
 
 DELIMITER //
 
+-- Fitur 18: Menghitung total biaya (tarif x lama menginap + layanan)
 CREATE FUNCTION hitungTotalBiaya(p_id_booking INT)
 RETURNS DECIMAL(12,2)
 NOT DETERMINISTIC
@@ -301,8 +317,6 @@ END //
 
 DELIMITER ;
 
-DELIMITER ;
-
 USE pawstay;
 
 DROP TRIGGER IF EXISTS trg_kandang_after_booking_insert;
@@ -310,6 +324,7 @@ DROP TRIGGER IF EXISTS trg_kandang_after_booking_update;
 
 DELIMITER //
 
+-- Fitur 12: Status kandang berubah otomatis saat check-in dan check-out
 CREATE TRIGGER trg_kandang_after_booking_insert
 AFTER INSERT ON booking
 FOR EACH ROW
@@ -320,6 +335,7 @@ BEGIN
     END IF;
 END //
 
+-- Fitur 12: Status kandang berubah otomatis saat check-in dan check-out
 CREATE TRIGGER trg_kandang_after_booking_update
 AFTER UPDATE ON booking
 FOR EACH ROW
@@ -332,8 +348,6 @@ BEGIN
         WHERE id_kandang = NEW.id_kandang AND status = 'Terisi';
     END IF;
 END //
-
-DELIMITER ;
 
 DELIMITER ;
 
@@ -355,6 +369,7 @@ DELIMITER ;
 
 USE pawstay;
 
+-- Fitur 20: Laporan pemesanan
 CREATE OR REPLACE VIEW v_laporan_pemesanan AS
 SELECT booking.id_booking,
        pemilik.nama_pemilik,
@@ -375,6 +390,7 @@ JOIN tipe_kandang    ON kandang.id_tipe = tipe_kandang.id_tipe
 LEFT JOIN pembayaran ON booking.id_booking = pembayaran.id_booking
 ORDER BY booking.id_booking;
 
+-- Fitur 20: Laporan pendapatan per periode
 CREATE OR REPLACE VIEW v_laporan_pendapatan AS
 SELECT YEAR(tgl_bayar)  AS tahun,
        MONTH(tgl_bayar) AS bulan,
@@ -385,6 +401,7 @@ WHERE status_bayar = 'Lunas'
 GROUP BY YEAR(tgl_bayar), MONTH(tgl_bayar)
 ORDER BY tahun, bulan;
 
+-- Fitur 20: Laporan tingkat hunian kandang
 CREATE OR REPLACE VIEW v_laporan_hunian_kandang AS
 SELECT tipe_kandang.nama_tipe,
        COUNT(*) AS total_kandang,
@@ -408,6 +425,7 @@ DROP PROCEDURE IF EXISTS tambah_booking;
 
 DELIMITER //
 
+-- Fitur 08: Mencatat pemesanan penitipan
 CREATE PROCEDURE tambah_booking(
     IN id_hewan_input INT,
     IN id_kandang_input INT,
@@ -448,6 +466,7 @@ BEGIN
         SET MESSAGE_TEXT = 'Tanggal keluar harus setelah tanggal masuk';
     END IF;
 
+    -- Fitur 09: Mencegah kandang dipesan ganda pada tanggal yang sama
     SELECT COUNT(*) INTO jumlah_bentrok
     FROM booking
     WHERE id_kandang = id_kandang_input
@@ -493,14 +512,13 @@ END //
 
 DELIMITER ;
 
-DELIMITER ;
-
 USE pawstay;
 
 DROP PROCEDURE IF EXISTS checkin_booking;
 
 DELIMITER //
 
+-- Fitur 10: Mencatat check-in beserta petugas penerima
 CREATE PROCEDURE checkin_booking(
     IN id_booking_input INT,
     IN id_petugas_input INT
@@ -564,8 +582,6 @@ END //
 
 DELIMITER ;
 
-DELIMITER ;
-
 USE pawstay;
 
 DROP PROCEDURE IF EXISTS rekap_ketersediaan_kandang;
@@ -621,14 +637,13 @@ END //
 
 DELIMITER ;
 
-DELIMITER ;
-
 USE pawstay;
 
 DROP PROCEDURE IF EXISTS checkout_booking;
 
 DELIMITER //
 
+-- Fitur 11: Mencatat check-out beserta petugas penyerah
 CREATE PROCEDURE checkout_booking(
     IN id_booking_input INT,
     IN id_petugas_input INT
@@ -676,14 +691,13 @@ END //
 
 DELIMITER ;
 
-DELIMITER ;
-
 USE pawstay;
 
 DROP PROCEDURE IF EXISTS tambah_pemeriksaan;
 
 DELIMITER //
 
+-- Fitur 16: Mencatat pemeriksaan kesehatan
 CREATE PROCEDURE tambah_pemeriksaan(
     IN id_booking_input INT,
     IN id_dokter_input INT,
@@ -739,14 +753,13 @@ END //
 
 DELIMITER ;
 
-DELIMITER ;
-
 USE pawstay;
 
 DROP PROCEDURE IF EXISTS catat_perawatan_harian;
 
 DELIMITER //
 
+-- Fitur 17: Mencatat perawatan harian
 CREATE PROCEDURE catat_perawatan_harian(
     IN id_booking_input INT,
     IN id_petugas_input INT,
@@ -809,14 +822,13 @@ END //
 
 DELIMITER ;
 
-DELIMITER ;
-
 USE pawstay;
 
 DROP PROCEDURE IF EXISTS bayar_booking;
 
 DELIMITER //
 
+-- Fitur 19: Mencatat pembayaran (transaction)
 CREATE PROCEDURE bayar_booking(
     IN id_booking_input INT,
     IN metode_bayar_input VARCHAR(20),
@@ -883,7 +895,5 @@ BEGIN
         ROLLBACK;
     END IF;
 END //
-
-DELIMITER ;
 
 DELIMITER ;

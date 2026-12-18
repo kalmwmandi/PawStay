@@ -4,6 +4,7 @@ DROP PROCEDURE IF EXISTS checkin_booking;
 
 DELIMITER //
 
+-- Fitur 10: Mencatat check-in beserta petugas penerima
 CREATE PROCEDURE checkin_booking(
     IN id_booking_input INT,
     IN id_petugas_input INT

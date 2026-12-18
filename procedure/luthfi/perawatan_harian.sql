@@ -4,6 +4,7 @@ DROP PROCEDURE IF EXISTS catat_perawatan_harian;
 
 DELIMITER //
 
+-- Fitur 17: Mencatat perawatan harian
 CREATE PROCEDURE catat_perawatan_harian(
     IN id_booking_input INT,
     IN id_petugas_input INT,

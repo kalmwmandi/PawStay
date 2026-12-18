@@ -4,6 +4,7 @@ DROP FUNCTION IF EXISTS hitungTotalBiaya;
 
 DELIMITER //
 
+-- Fitur 18: Menghitung total biaya (tarif x lama menginap + layanan)
 CREATE FUNCTION hitungTotalBiaya(p_id_booking INT)
 RETURNS DECIMAL(12,2)
 NOT DETERMINISTIC

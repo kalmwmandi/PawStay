@@ -4,6 +4,7 @@ DROP PROCEDURE IF EXISTS checkout_booking;
 
 DELIMITER //
 
+-- Fitur 11: Mencatat check-out beserta petugas penyerah
 CREATE PROCEDURE checkout_booking(
     IN id_booking_input INT,
     IN id_petugas_input INT

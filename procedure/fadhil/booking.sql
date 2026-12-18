@@ -4,6 +4,7 @@ DROP PROCEDURE IF EXISTS tambah_booking;
 
 DELIMITER //
 
+-- Fitur 08: Mencatat pemesanan penitipan
 CREATE PROCEDURE tambah_booking(
     IN id_hewan_input INT,
     IN id_kandang_input INT,
@@ -44,6 +45,7 @@ BEGIN
         SET MESSAGE_TEXT = 'Tanggal keluar harus setelah tanggal masuk';
     END IF;
 
+    -- Fitur 09: Mencegah kandang dipesan ganda pada tanggal yang sama
     SELECT COUNT(*) INTO jumlah_bentrok
     FROM booking
     WHERE id_kandang = id_kandang_input
