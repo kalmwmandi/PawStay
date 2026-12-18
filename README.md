@@ -4,7 +4,7 @@ Proyek kelompok mata kuliah Basis Data (RL315). Studi kasus penitipan hewan peli
 
 ## Teknologi
 - MySQL 8.x (Laragon)
-- Visual Studio Code / Antigravity, Git, GitHub
+- Visual Studio Code, Git, GitHub
 - Format file: `.sql`
 
 ## Struktur folder
